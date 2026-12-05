@@ -1,0 +1,30 @@
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: trip
+      POSTGRES_DB: trip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - tripdb:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "trip"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    restart: unless-stopped
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      TRIP_BIND: 0.0.0.0
+      TRIP_VAULT_KEY: ${TRIP_VAULT_KEY:?Set TRIP_VAULT_KEY outside .env}
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped
+volumes:
+  tripdb:
+

@@ -1,0 +1,112 @@
+syntax = "proto2";
+message Empty {}
+message Request {
+  required uint32 seq = 1;
+  required uint64 playerId = 2;
+  required int32 playerToken = 3;
+  optional uint64 entityId = 4;
+  optional Empty getInfo = 8;
+  optional Empty getTime = 9;
+  optional Empty getMap = 10;
+  optional Empty getTeamInfo = 11;
+  optional Empty getTeamChat = 12;
+  optional TextValue sendTeamMessage = 13;
+  optional Empty getEntityInfo = 14;
+  optional BoolValue setEntityValue = 15;
+  optional Empty getMapMarkers = 18;
+}
+message TextValue { required string message = 1; }
+message BoolValue { required bool value = 1; }
+message Info {
+  optional string name = 1;
+  optional uint32 mapSize = 5;
+  optional uint32 wipeTime = 6;
+  optional uint32 players = 7;
+  optional uint32 maxPlayers = 8;
+  optional uint32 queuedPlayers = 9;
+}
+message Time {
+  optional float dayLengthMinutes = 1;
+  optional float timeScale = 2;
+  optional float sunrise = 3;
+  optional float sunset = 4;
+  optional float time = 5;
+}
+message Map {
+  optional uint32 width = 1;
+  optional uint32 height = 2;
+  optional bytes jpgImage = 3;
+  optional int32 oceanMargin = 4;
+  repeated Monument monuments = 5;
+}
+message Monument {
+  optional string token = 1;
+  optional float x = 2;
+  optional float y = 3;
+}
+message Marker {
+  optional uint32 id = 1;
+  optional int32 type = 2;
+  optional float x = 3;
+  optional float y = 4;
+  optional string name = 11;
+}
+message Markers { repeated Marker markers = 1; }
+message Member {
+  optional uint64 steamId = 1;
+  optional string name = 2;
+  optional float x = 3;
+  optional float y = 4;
+  optional bool isOnline = 5;
+  optional bool isAlive = 7;
+}
+message Team {
+  optional uint64 leaderSteamId = 1;
+  repeated Member members = 2;
+}
+message ChatLine {
+  optional uint64 steamId = 1;
+  optional string name = 2;
+  optional string message = 3;
+  optional uint32 time = 5;
+}
+message Chat { repeated ChatLine messages = 1; }
+message Item {
+  optional int32 itemId = 1;
+  optional int32 quantity = 2;
+  optional bool itemIsBlueprint = 3;
+}
+message Payload {
+  optional bool value = 1;
+  repeated Item items = 2;
+  optional int32 capacity = 3;
+  optional bool hasProtection = 4;
+  optional uint32 protectionExpiry = 5;
+}
+message Entity {
+  optional int32 type = 1;
+  optional Payload payload = 3;
+}
+message EntityChanged {
+  optional uint64 entityId = 1;
+  optional Payload payload = 2;
+}
+message Broadcast { optional EntityChanged entityChanged = 6; }
+message Response {
+  optional uint32 seq = 1;
+  optional Empty success = 4;
+  optional Empty error = 5;
+  optional Info info = 6;
+  optional Time time = 7;
+  optional Map map = 8;
+  optional Team teamInfo = 9;
+  optional Chat teamChat = 10;
+  optional Entity entityInfo = 11;
+  optional Markers mapMarkers = 13;
+}
+message Message {
+  optional Response response = 1;
+  optional Broadcast broadcast = 2;
+}
+
+

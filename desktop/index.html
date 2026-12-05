@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.fastly.steamstatic.com https://avatars.cloudflare.steamstatic.com; media-src 'self'">
+<title>Triple Arm</title>
+<link rel="stylesheet" href="theme.css">
+<script src="app.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<div class="window-bar"><span>Triple Arm</span><button type="button" id="send-to-tray">Свернуть в трей</button></div>
+<aside>
+  <div class="brand"><img src="icon.png" alt=""><strong>Triple<span>Arm</span></strong></div>
+  <nav aria-label="Разделы">
+    <button data-tab="overview" aria-current="page">Обзор</button>
+    <button data-tab="rust">Сервер Rust+</button>
+    <button data-tab="map">Карта</button>
+    <button data-tab="players">Трекер игроков</button>
+    <button data-tab="team">Команда</button>
+    <button data-tab="devices">Smart Devices</button>
+    <button data-tab="events">События сервера</button>
+    <button data-tab="chat">Командный чат</button>
+    <button data-tab="alarms">Сигнализация</button>
+    <button data-tab="timers">Таймеры</button>
+    <button data-tab="history">Журнал тревог</button>
+    <button data-tab="telegram">Telegram</button>
+    <button data-tab="notifications">Настройки Windows</button>
+    <button data-tab="connection">Подключение</button>
+    <button data-tab="account">Аккаунт Steam</button>
+    <button data-tab="diagnostics">Диагностика</button>
+  </nav>
+</aside>
+<main>
+  <section id="overview">
+    <header><h1>Обзор сервера</h1><span id="connection-mode" class="tag"></span></header>
+    <p id="status" role="status"></p>
+    <div class="cards">
+      <article><h2>Сервер</h2><p id="serverName">—</p></article>
+      <article><h2>Игроки</h2><p id="population">—</p></article>
+      <article><h2>Игровое время</h2><p id="game-clock">—</p></article>
+      <article><h2>Очередь</h2><p id="queue">—</p></article>
+      <article class="alarm-tile"><h2>Защита от рейда</h2><p id="device">—</p></article>
+      <article><h2>Telegram</h2><p id="telegram-status">—</p></article>
+      <article><h2>Последнее обновление</h2><p id="updated">—</p></article>
+    </div>
+    <div class="quick"><button class="primary" data-open="map">Карта и команда</button><button data-open="alarms">Защита от рейда</button><button data-open="history">Журнал</button></div>
+  </section>
+  <section id="rust" hidden>
+    <header><h1>Сервер Rust+</h1></header>
+    <article class="connection-card">
+      <h2>Подключение через Facepunch</h2>
+      <p id="companion-state">Войди в Rust+ через Steam. Triple Arm загрузит серверы и устройства, которые уже синхронизированы с твоим аккаунтом.</p>
+      <div class="quick">
+        <button id="companion-login" type="button" class="primary">Подключить Rust+</button>
+        <button id="companion-sync" type="button" hidden>Обновить серверы и устройства</button>
+        <button id="companion-logout" type="button" hidden>Отключить Rust+</button>
+      </div>
+      <output id="companion-result" aria-live="polite"></output>
+    </article>
+    <div class="quick profile-tools">
+      <label>Сохранённые серверы <select id="profile-select"><option value="">Новый сервер</option></select></label>
+      <button type="button" id="profile-new" hidden>Новый ручной профиль</button>
+      <button type="button" id="profile-delete">Удалить профиль</button>
+      <button type="button" id="rust-official">Открыть Rust+ Companion</button>
+    </div>
+    <p id="profile-status" role="status"></p>
+    <details class="manual" id="manual-rust">
+      <summary>Ручное подключение для старых серверов</summary>
+      <form id="rust-form" data-action="rust" data-local>
+      <label>Название профиля <input name="label" maxlength="80" placeholder="Например, Brazil Main"></label>
+      <div class="split">
+        <label>Домен или IPv4 <input name="host" placeholder="rust.example.net" required maxlength="253"></label>
+        <label>Порт Rust+ <input name="port" type="number" min="1" max="65535" required value="28083"></label>
+      </div>
+      <div class="split">
+        <label>SteamID64 <input name="playerId" inputmode="numeric" pattern="[0-9]{17}" maxlength="17" required></label>
+        <label>Токен игрока <input name="playerToken" type="password" inputmode="numeric" maxlength="11" autocomplete="off"></label>
+      </div>
+      <label>Entity ID Smart Alarm <input name="alarmId" type="number" min="1" max="4294967295"></label>
+
+      <p class="hint">Используй прямое соединение только в доверенной сети или VPN.</p>
+      <footer><button type="submit" class="primary">Сохранить и подключить</button><output aria-live="polite"></output></footer>
+    </form>
+    </details>
+  </section>
+  <section id="map" hidden>
+    <header><h1>Карта Rust+</h1><button type="button" id="load-map">Обновить карту</button></header>
+    <p id="map-status" role="status"></p>
+    <div id="map-controls" hidden>
+      <div class="map-tools">
+        <label class="switch"><input id="map-grid" type="checkbox" checked>Координаты</label>
+        <label class="switch"><input id="map-monuments" type="checkbox" checked>Монументы</label>
+        <label class="switch"><input id="map-allies" type="checkbox" checked>Команда</label>
+        <label class="switch"><input id="map-events" type="checkbox" checked>События</label>
+        <label class="switch"><input id="map-vending" type="checkbox" checked>Магазины</label>
+        <button type="button" id="map-reset">Весь сервер</button>
+      </div>
+      <canvas id="map-canvas" width="1000" height="660" tabindex="0" aria-label="Карта Rust+. Используй колесо для масштаба и перетаскивание."></canvas>
+      <form id="pin-form" class="map-tools">
+        <label>X <input name="x" type="number" required step="any"></label>
+        <label>Y <input name="y" type="number" required step="any"></label>
+        <label>Метка <input name="name" required maxlength="48"></label>
+        <label>Цвет <select name="color"><option value="#ff806c">Красный</option><option value="#e6cc79">Жёлтый</option><option value="#81d2b5">Зелёный</option></select></label>
+        <button type="submit">Добавить</button>
+      </form>
+      <ul id="pins"></ul>
+    </div>
+  </section>
+  <section id="players" hidden>
+    <header><h1>Трекер игроков</h1><button type="button" id="load-players">Обновить список</button></header>
+    <p>Добавь SteamID64. Имя, текущая игра и статус берутся из доступного профиля Steam.</p>
+    <form id="player-form">
+      <div class="split">
+        <label>SteamID64 <input name="steam" inputmode="numeric" pattern="[0-9]{17}" maxlength="17" required></label>
+        <label>Псевдоним <input name="alias" maxlength="80"></label>
+      </div>
+      <div class="split">
+        <label>Группа <input name="group" maxlength="80"></label>
+        <label>Заметка <input name="note" maxlength="250"></label>
+      </div>
+      <button type="submit" class="primary">Сохранить трекер</button>
+    </form>
+    <div class="quick"><button id="import-player-log" type="button">Импорт журнала сервера</button></div><p id="players-status" role="status"></p><details open><summary>Последние выходы</summary><p id="player-exits-status"></p><ul id="player-exits"></ul></details>
+    <label>Поиск по игрокам или группам <input id="player-filter"></label>
+    <div class="table"><table><thead><tr><th>Игрок</th><th>Группа</th><th>Наблюдение / игра</th><th>Время</th><th>Действия</th></tr></thead><tbody id="player-rows"></tbody></table></div>
+    <article id="player-history" hidden>
+      <h2 id="player-history-title"></h2>
+      <p id="player-name-history"></p>
+      <p id="player-combat-stats"></p><ul id="player-combat-events"></ul><div id="player-observations"></div>
+    </article>
+  </section>
+  <section id="team" hidden>
+    <header><h1>Команда</h1><button type="button" id="load-team">Обновить</button></header>
+    <p id="team-status" role="status"></p>
+    <div class="table"><table><thead><tr><th>Игрок</th><th>В сети</th><th>Состояние</th><th>Квадрат</th></tr></thead><tbody id="team-rows"></tbody></table></div>
+  </section>
+  <section id="devices" hidden>
+    <header><h1>Smart Devices</h1></header>
+    <p>Выбери устройство, синхронизированное с Rust+. Состояние подтверждается игровым сервером.</p>
+    <div id="detected-device-panel"><label>Устройства Rust+ <select id="detected-devices"></select></label></div>
+    <form id="device-form">
+      <label>Entity ID <input name="id" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required></label>
+      <button type="submit">Запросить состояние</button>
+    </form>
+    <p id="device-status" role="status"></p>
+    <article id="device-detail" hidden>
+      <h2 id="device-type"></h2>
+      <p id="device-value"></p>
+      <ul id="device-items"></ul>
+      <button type="button" id="device-switch" hidden></button>
+    </article>
+  </section>
+  <section id="events" hidden>
+    <header><h1>События сервера</h1><button type="button" id="load-events">Обновить</button></header>
+    <p>Журнал изменений, которые Rust+ показал между двумя наблюдениями.</p>
+    <p id="events-source" role="status"></p><p id="events-status" role="status"></p>
+    <div class="table"><table><thead><tr><th>Наблюдалось</th><th>Изменение</th><th>Объект</th><th>Источник</th></tr></thead><tbody id="events-rows"></tbody></table></div>
+  </section>
+  <section id="chat" hidden>
+    <header><h1>Командный чат</h1><button type="button" id="load-chat">Обновить</button></header>
+    <p id="chat-status" role="status"></p>
+    <ul id="chat-lines"></ul>
+    <form id="chat-form">
+      <label>Сообщение команде <input name="message" required maxlength="128"></label>
+      <button type="submit" class="primary">Отправить в игру</button>
+    </form>
+  </section>
+  <section id="alarms" hidden>
+    <header><h1>Сигнализация</h1></header>
+    <p>Поставь Smart Alarm, подключи питание и выполни привязку устройства в Rust. Triple Arm обнаружит его после синхронизации Rust+.</p>
+    <article class="raid-readiness">
+      <h2>Готовность защиты</h2><p id="alarm-readiness" role="status">Проверяем Rust+…</p>
+      <ul id="alarm-states"></ul>
+      <div class="quick"><button id="raid-sync" type="button">Найти устройства Rust+</button><button data-open="telegram" type="button">Настроить Telegram</button></div>
+      <output id="raid-sync-result" aria-live="polite"></output>
+    </article>
+    <form id="alarm-form" data-action="alarm" data-local>
+      <label>Название базы или устройства <input name="name" maxlength="80" required></label>
+      <label class="switch"><input name="enabled" type="checkbox">Записывать и отправлять новые тревоги</label>
+      <label>Минимальный интервал между тревогами, сек. <input name="cooldown" type="number" min="0" max="3600" required></label>
+      <footer><button type="submit" class="primary">Применить</button><output aria-live="polite"></output></footer>
+    </form>
+  </section>
+  <section id="timers" hidden>
+    <header><h1>Таймеры</h1><button type="button" id="refresh-timers">Обновить</button></header>
+    <form id="timer-form">
+      <label>Название <input name="title" required maxlength="80"></label>
+      <label>Минуты <input name="minutes" type="number" value="10" min="1" max="10080" required></label>
+      <button type="submit" class="primary">Запустить таймер</button>
+    </form>
+    <p id="timer-status" role="status"></p>
+    <div class="table"><table><thead><tr><th>Название</th><th>Окончание</th><th>Состояние</th></tr></thead><tbody id="timer-list"></tbody></table></div>
+  </section>
+  <section id="history" hidden>
+    <header><h1>Журнал тревог</h1></header>
+    <p id="historyStatus" role="status"></p>
+    <div class="table"><table><thead><tr><th>Когда</th><th>Сервер</th><th>Устройство</th><th>Telegram</th><th>Подтверждение</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <section id="telegram" hidden>
+    <header><h1>Telegram</h1></header>
+    <article class="telegram-setup">
+      <h2>Оповещения о рейде</h2>
+      <p id="telegram-readiness" role="status">Проверяем подключение…</p>
+      <p>Открой BotFather, отправь /newbot и вставь выданный токен в форму. Затем нажми «Привязать мой Telegram» и «Start» в чате бота.</p>
+      <div class="quick">
+        <button id="botfather" type="button">Открыть BotFather</button>
+        <button id="telegram-start-link" class="primary" type="button">Привязать мой Telegram</button>
+      </div>
+      <output id="telegram-open-result" aria-live="polite"></output>
+      <p class="hint">Обычный бот Telegram доставляет сообщения. Голосовой звонок требует отдельного авторизованного клиента.</p>
+    </article>
+    <form id="telegram-form" data-action="telegram" data-local>
+      <label class="switch"><input name="enabled" type="checkbox">Отправлять тревоги в Telegram</label>
+      <label>Токен бота <input name="token" type="password" maxlength="128" autocomplete="off"></label>
+      <label>ID чата для ручной настройки <input name="chatId" maxlength="21" placeholder="Можно оставить пустым"></label>
+      <label class="switch"><input name="commands" type="checkbox">Отвечать на команды Telegram в привязанном чате</label>
+      <footer><button type="submit" class="primary">Проверить и сохранить бота</button><output aria-live="polite"></output></footer>
+    </form>
+    <form id="telegram-link-form">
+      <p class="hint">После сохранения токена отправь боту /start в личном чате и введи полученный код.</p>
+      <label>Одноразовый код <input name="code" required maxlength="14" placeholder="ABCD-1234-5678"></label>
+      <footer><button type="submit">Привязать Telegram</button><output aria-live="polite"></output></footer>
+    </form>
+    <div class="quick"><button type="button" id="telegram-test">Отправить тестовое сообщение</button><output id="telegram-result" aria-live="polite"></output></div>
+  </section>
+  <section id="notifications" hidden>
+    <header><h1>Настройки Windows</h1></header>
+    <form id="notifications-form" data-action="notifications">
+      <label class="switch"><input name="toast" type="checkbox">Системные уведомления Windows</label>
+      <label class="switch"><input name="overlay" type="checkbox">Окно RAID ALERT поверх других окон</label>
+      <label class="switch"><input name="sound" type="checkbox">Звук тревоги</label>
+      <label>Громкость <input name="volume" type="range" min="0" max="100"></label>
+      <label>Монитор для окна тревоги <select name="display"><option value="cursor">Под указателем</option><option value="primary">Основной</option></select></label>
+      <label class="switch"><input name="quiet" type="checkbox">Тихие часы для уведомлений Windows</label>
+      <div class="split">
+        <label>Начало <input name="quietStart" type="time" required></label>
+        <label>Окончание <input name="quietEnd" type="time" required></label>
+      </div>
+      <p class="hint">После сворачивания Triple Arm продолжает работать в трее. Для завершения выбери «Выход» в меню значка.</p>
+      <label class="switch"><input name="autostart" type="checkbox">Запускать приложение при входе в Windows</label>
+      <footer><button type="submit" class="primary">Применить</button><output aria-live="polite"></output></footer>
+    </form>
+    <div class="quick">
+      <button id="pick-sound" type="button">Выбрать WAV</button>
+      <button id="reset-sound" type="button">Стандартный звук</button>
+      <button id="test-alert" type="button">Проверить тревогу Windows</button>
+      <output id="windows-test-status" aria-live="polite"></output>
+    </div>
+  </section>
+  <section id="connection" hidden>
+    <header><h1>Подключение</h1></header>
+    <form id="connection-form" data-action="connection">
+      <label>Режим <select name="mode"><option value="local">Сервис на этом компьютере</option><option value="remote">Удалённый сервер / VPS</option></select></label>
+      <p id="mode-help" class="hint"></p>
+      <div id="remote-fields">
+        <label>Адрес API <input name="address" type="url" placeholder="https://trip.example.com"></label>
+        <label>Ключ API <input name="key" type="password" minlength="32" autocomplete="off"></label>
+      </div>
+      <footer><button type="submit" class="primary">Проверить и применить</button><output aria-live="polite"></output></footer>
+    </form>
+    <article class="telegram-setup">
+      <h2>Тревоги при выключенном ПК</h2>
+      <p>Постоянно включённый сервер может следить за Rust+ и отправлять сообщения в уже привязанный чат Telegram. Экспорт перенесёт текущий профиль Rust+ и получателя.</p>
+      <form id="offline-export">
+        <label>Пароль файла для своего VPS <input id="offline-passphrase" type="password" minlength="16" maxlength="256" required autocomplete="new-password"></label>
+        <button type="submit">Экспортировать профиль</button>
+        <output id="offline-result" aria-live="polite"></output>
+      </form>
+      <div class="quick">
+        <button type="button" id="offline-ifttt">Открыть Rust+ → Telegram в IFTTT</button>
+      </div>
+    </article>
+  </section>
+  <section id="account" hidden>
+    <header><h1>Аккаунт Steam</h1></header>
+    <p>Подтверждение SteamID проходит в системном браузере через Steam. Для Rust+ всё равно понадобятся данные отдельного сопряжения.</p>
+    <article><h2>SteamID64</h2><p id="steam-id">—</p></article>
+    <div class="quick"><button id="steam-login" type="button" class="primary">Подтвердить через Steam</button><button id="steam-logout" type="button">Выйти</button></div>
+    <p id="steam-status" role="status"></p>
+  </section>
+  <section id="diagnostics" hidden>
+    <header><h1>Диагностика</h1><button id="check-api">Проверить API</button></header>
+    <dl id="diagnostic-details"></dl>
+    <p id="diagnostic-status" role="status"></p>
+    <button type="button" id="export-diagnostics">Экспорт диагностики</button>
+  </section>
+</main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

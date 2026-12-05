@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob:">
+<title>RAID ALERT</title>
+<link rel="stylesheet" href="theme.css">
+<script src="alert.js" defer></script>
+</head>
+<body class="alert">
+<main>
+<h1>RAID ALERT</h1>
+<p id="device"></p><p id="server"></p><p id="at"></p>
+<audio id="tone" src="alarm.wav" loop></audio>
+<div class="quick">
+<button id="ack" class="primary">Подтвердить</button><button id="snooze">Тихо 10 мин</button><button id="dismiss">Закрыть</button>
+</div>
+<p id="feedback" role="status"></p>
+</main>
+</body>
+</html>
+

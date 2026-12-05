@@ -1,0 +1,36 @@
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: trip
+      POSTGRES_DB: trip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - triplearm-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "trip", "-d", "trip"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      TRIP_BIND: 0.0.0.0
+      TRIP_WORKER_PROFILE: /run/triplearm/profile.taw
+    volumes:
+      - type: bind
+        source: ./profile.taw
+        target: /run/triplearm/profile.taw
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped
+volumes:
+  triplearm-db:

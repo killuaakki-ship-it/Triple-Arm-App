@@ -1,0 +1,33 @@
+# Dependencies and build output
+node_modules/
+dist/
+release/
+/build*/
+*.zip
+
+# Generated binaries and logs
+*.exe
+*.dll
+*.pdb
+*.blockmap
+*.log
+*.tmp
+
+# Local data
+*.db
+*.sqlite
+pgdata/
+
+# IDE and local files
+/.vs/
+/.vscode/
+/.idea/
+
+# Secrets and certificates
+.env*
+!.env.example
+!.env.offline.example
+*.pem
+*.key
+*.pfx
+*.p12

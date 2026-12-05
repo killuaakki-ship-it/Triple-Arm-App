@@ -1,0 +1,60 @@
+{
+  "name": "triple-arm",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "node dist/server/main.js",
+    "desktop": "electron .",
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.js",
+    "installer": "npm run build && electron-builder --win nsis --x64",
+    "lint": "eslint .",
+    "portable": "npm run build && electron-builder --dir --win --x64"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "pg": "8.23.1",
+    "protobufjs": "8.8.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24",
+    "@types/pg": "8.23.1",
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "8.73.0",
+    "ws": "8.23.0"
+  },
+  "build": {
+    "appId": "com.triputility.rustcopilot",
+    "productName": "Triple Arm",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "dist/server/**/*",
+      "server/rustplus.proto",
+      "database/*.sql"
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": true,
+      "icon": "desktop/icon.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false
+    },
+    "asarUnpack": [
+      "node_modules/@electric-sql/pglite/**/*"
+    ]
+  },
+  "description": "Triple Arm desktop companion for Rust+"
+}
