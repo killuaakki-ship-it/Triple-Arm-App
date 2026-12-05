@@ -4,6 +4,16 @@ Open-source Windows companion for Rust+ written in TypeScript and Electron. Trip
 
 Triple Arm does not inject code into the game or read other applications' files. It only uses data that Rust+ already shares with your Steam account.
 
+![Server overview](docs/screenshots/overview.png)
+
+| Raid protection | Windows settings |
+| --- | --- |
+| ![Raid protection](docs/screenshots/raid-protection.png) | ![Windows settings](docs/screenshots/windows-settings.png) |
+
+![Raid alert window](docs/screenshots/raid-alert.png)
+
+*Screenshots use sample server data.*
+
 ## Features
 
 - Server overview: name, population, in-game time, queue, raid protection and Telegram status.
